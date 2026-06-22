@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>2048 — Mini Games</title>
+<link rel="stylesheet" href="../css/style.css" />
+<style>
+  .board {
+    position: relative;
+    width: 340px; height: 340px;
+    background: #bbada0;
+    border-radius: 14px;
+    padding: 10px;
+    touch-action: none;
+    margin: 0 auto;
+  }
+  .cell {
+    position: absolute;
+    width: 75px; height: 75px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 30px;
+    background: rgba(238,228,218,0.35);
+  }
+  .tile2048 {
+    position: absolute;
+    width: 75px; height: 75px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+    transition: transform 110ms ease;
+    will-change: transform;
+  }
+  .t-2{background:#eee4da;color:#776e65}.t-4{background:#ede0c8;color:#776e65}
+  .t-8{background:#f2b179;color:#fff}.t-16{background:#f59563;color:#fff}
+  .t-32{background:#f67c5f;color:#fff}.t-64{background:#f65e3b;color:#fff}
+  .t-128{background:#edcf72;color:#fff}.t-256{background:#edcc61;color:#fff}
+  .t-512{background:#edc850;color:#fff}.t-1024{background:#edc53f;color:#fff}
+  .t-2048{background:#edc22e;color:#fff}.t-big{background:#3c3a32;color:#fff}
+  .fs-l{font-size:30px}.fs-m{font-size:24px}.fs-s{font-size:19px}
+  @keyframes pop {0%{transform:scale(0)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+  .pop{animation:pop 150ms ease}
+</style>
+</head>
+<body class="game-page">
+<nav class="nav"><div class="nav__inner"><a class="nav__brand" href="../index.html"><svg viewBox="0 0 16 18" aria-hidden="true"><path d="M8 1 L15 5.5 V12.5 L8 17 L1 12.5 V5.5 Z" fill="none" stroke="#f5f5f7" stroke-width="1.4"/><circle cx="8" cy="9" r="2.4" fill="#f5f5f7"/></svg>Mini&nbsp;Games</a></div></nav>
+
+<div class="game-shell">
+  <a class="game-back" href="../index.html">All games</a>
+  <h1 class="game-title">2048</h1>
+  <p class="game-sub">Use arrow keys or swipe. Merge tiles to reach 2048.</p>
+
+  <div class="game-card">
+    <div class="game-hud">
+      <span class="pill">Score <b id="score">0</b></span>
+      <span class="pill">Best <b id="best">0</b></span>
+      <button class="btn" id="newgame">New Game</button>
+    </div>
+    <div class="board" id="board"></div>
+    <div class="game-msg" id="msg"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const SIZE=4, GAP=10, CELL=75, STEP=CELL+GAP;
+  const board=document.getElementById('board');
+  const scoreEl=document.getElementById('score');
+  const bestEl=document.getElementById('best');
+  const msgEl=document.getElementById('msg');
+  let grid, score, best=+(localStorage.getItem('mg_2048_best')||0);
+  bestEl.textContent=best;
+
+  // background cells
+  for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++){
+    const d=document.createElement('div');
+    d.className='cell';
+    d.style.left=(GAP+c*STEP)+'px';
+    d.style.top=(GAP+r*STEP)+'px';
+    board.appendChild(d);
+  }
+
+  function init(){
+    grid=Array.from({length:SIZE},()=>Array(SIZE).fill(0));
+    score=0; scoreEl.textContent=0; msgEl.textContent=''; msgEl.className='game-msg';
+    addTile(); addTile(); render();
+  }
+  function addTile(){
+    const empty=[];
+    for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++) if(!grid[r][c]) empty.push([r,c]);
+    if(!empty.length) return;
+    const [r,c]=empty[Math.floor(Math.random()*empty.length)];
+    grid[r][c]=Math.random()<0.9?2:4;
+  }
+  function fsClass(v){return v<100?'fs-l':v<1000?'fs-m':'fs-s';}
+  function render(popSet){
+    board.querySelectorAll('.tile2048').forEach(e=>e.remove());
+    for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++){
+      const v=grid[r][c]; if(!v) continue;
+      const t=document.createElement('div');
+      t.className='tile2048 '+(v<=2048?('t-'+v):'t-big')+' '+fsClass(v);
+      if(popSet&&popSet.has(r+'-'+c)) t.classList.add('pop');
+      t.style.transform='translate('+(c*STEP)+'px,'+(r*STEP)+'px)';
+      t.style.left=GAP+'px'; t.style.top=GAP+'px';
+      t.textContent=v;
+      board.appendChild(t);
+    }
+    scoreEl.textContent=score;
+    if(score>best){best=score;bestEl.textContent=best;localStorage.setItem('mg_2048_best',best);}
+  }
+  function slide(row){
+    let arr=row.filter(v=>v);
+    const merged=[];
+    for(let i=0;i<arr.length-1;i++){
+      if(arr[i]===arr[i+1]){arr[i]*=2;score+=arr[i];merged.push(true);arr.splice(i+1,1);}
+      else merged.push(false);
+    }
+    while(arr.length<SIZE) arr.push(0);
+    return arr;
+  }
+  function rotate(g){ // clockwise
+    const n=g.length, res=Array.from({length:n},()=>Array(n).fill(0));
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++) res[c][n-1-r]=g[r][c];
+    return res;
+  }
+  function move(dir){
+    // normalize so we always slide left: rotate count
+    let rot={left:0,up:3,right:2,down:1}[dir];
+    let g=grid.map(r=>r.slice());
+    for(let i=0;i<rot;i++) g=rotate(g);
+    const before=JSON.stringify(g);
+    g=g.map(slide);
+    const changed=JSON.stringify(g)!==before;
+    for(let i=0;i<(4-rot)%4;i++) g=rotate(g);
+    if(!changed) return;
+    grid=g;
+    // track new tile for pop
+    addTile();
+    render();
+    if(hasWon()){msgEl.textContent='You made 2048! Keep going.';msgEl.className='game-msg win';}
+    else if(isOver()){msgEl.textContent='Game over. No moves left.';msgEl.className='game-msg lose';}
+  }
+  function hasWon(){return grid.some(row=>row.some(v=>v>=2048));}
+  function isOver(){
+    for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++){
+      if(!grid[r][c]) return false;
+      if(c<SIZE-1&&grid[r][c]===grid[r][c+1]) return false;
+      if(r<SIZE-1&&grid[r][c]===grid[r+1][c]) return false;
+    }
+    return true;
+  }
+
+  document.addEventListener('keydown',e=>{
+    const m={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'}[e.key];
+    if(m){e.preventDefault();move(m);}
+  });
+  // swipe
+  let sx,sy;
+  board.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
+  board.addEventListener('touchend',e=>{
+    if(sx==null)return;
+    const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
+    if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
+    if(Math.abs(dx)>Math.abs(dy)) move(dx>0?'right':'left'); else move(dy>0?'down':'up');
+    sx=sy=null;
+  });
+  document.getElementById('newgame').addEventListener('click',init);
+  init();
+})();
+</script>
+</body>
+</html>

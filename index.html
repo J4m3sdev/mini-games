@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Mini Games</title>
+<meta name="description" content="Six beautifully simple browser games. Designed to be picked up in a second and played anywhere." />
+<link rel="stylesheet" href="css/style.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230071e3'/%3E%3Ccircle cx='34' cy='50' r='10' fill='white'/%3E%3Ccircle cx='66' cy='50' r='10' fill='white'/%3E%3C/svg%3E" />
+</head>
+<body>
+
+<!-- Nav -->
+<nav class="nav">
+  <div class="nav__inner">
+    <a class="nav__brand" href="index.html">
+      <svg viewBox="0 0 16 18" aria-hidden="true"><path d="M8 1 L15 5.5 V12.5 L8 17 L1 12.5 V5.5 Z" fill="none" stroke="#f5f5f7" stroke-width="1.4"/><circle cx="8" cy="9" r="2.4" fill="#f5f5f7"/></svg>
+      Mini&nbsp;Games
+    </a>
+    <div class="nav__links">
+      <a href="#games">Games</a>
+      <a href="games/2048.html">2048</a>
+      <a href="games/snake.html">Snake</a>
+      <a href="games/breakout.html">Breakout</a>
+      <a href="#about">About</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<header class="tile" style="padding-top:calc(var(--nav-h) + 56px);">
+  <div class="tile__inner">
+    <p class="eyebrow">Mini Games</p>
+    <h1 class="tile__title">Play. Anywhere.</h1>
+    <p class="tile__sub">Six beautifully simple games. No installs, no sign-ups, no waiting. Just open and play.</p>
+    <div class="linkrow">
+      <a class="btn" href="#games">Browse the games</a>
+      <a class="btn btn--secondary" href="games/2048.html">Quick play 2048</a>
+    </div>
+  </div>
+</header>
+
+<!-- Feature tile (dark) -->
+<section class="tile tile--dark">
+  <div class="tile__inner">
+    <p class="eyebrow" style="color:var(--blue-on-dark)">Featured</p>
+    <h2 class="tile__title">2048</h2>
+    <p class="tile__sub">Swipe, merge, repeat. The number puzzle that quietly eats afternoons.</p>
+    <div class="linkrow">
+      <a class="chevron" href="games/2048.html">Play 2048</a>
+      <a class="chevron" href="#games">See all games</a>
+    </div>
+  </div>
+</section>
+
+<!-- Games grid -->
+<section id="games" class="tile" style="padding-bottom:8px;">
+  <div class="tile__inner">
+    <h2 class="tile__title" style="font-size:clamp(28px,4vw,40px)">The lineup.</h2>
+    <p class="tile__sub">Tap a tile to play.</p>
+  </div>
+</section>
+
+<div class="grid">
+
+  <a class="card" href="games/2048.html">
+    <h3 class="card__name">2048</h3>
+    <p class="card__sub">Merge the tiles. Reach 2048.</p>
+    <span class="card__cta">Play</span>
+    <div class="card__art">
+      <svg viewBox="0 0 240 150" xmlns="http://www.w3.org/2000/svg">
+        <rect x="46" y="20" width="44" height="44" rx="10" fill="#eee4da"/>
+        <text x="68" y="49" text-anchor="middle" font-family="SF Pro Display,Arial" font-weight="700" font-size="20" fill="#776e65">2</text>
+        <rect x="98" y="20" width="44" height="44" rx="10" fill="#ede0c8"/>
+        <text x="120" y="49" text-anchor="middle" font-family="SF Pro Display,Arial" font-weight="700" font-size="18" fill="#776e65">4</text>
+        <rect x="150" y="20" width="44" height="44" rx="10" fill="#f2b179"/>
+        <text x="172" y="49" text-anchor="middle" font-family="SF Pro Display,Arial" font-weight="700" font-size="16" fill="#fff">16</text>
+        <rect x="72" y="72" width="44" height="44" rx="10" fill="#f59563"/>
+        <text x="94" y="101" text-anchor="middle" font-family="SF Pro Display,Arial" font-weight="700" font-size="15" fill="#fff">64</text>
+        <rect x="124" y="72" width="44" height="44" rx="10" fill="#edcf72"/>
+        <text x="146" y="101" text-anchor="middle" font-family="SF Pro Display,Arial" font-weight="700" font-size="13" fill="#fff">512</text>
+      </svg>
+    </div>
+  </a>
+
+  <a class="card card--dark" href="games/snake.html">
+    <h3 class="card__name">Snake</h3>
+    <p class="card__sub">Eat, grow, don't bite yourself.</p>
+    <span class="card__cta">Play</span>
+    <div class="card__art">
+      <svg viewBox="0 0 240 150" xmlns="http://www.w3.org/2000/svg">
+        <g fill="#30d158">
+          <rect x="40" y="100" width="20" height="20" rx="5"/>
+          <rect x="60" y="100" width="20" height="20" rx="5"/>
+          <rect x="80" y="100" width="20" height="20" rx="5"/>
+          <rect x="80" y="80" width="20" height="20" rx="5"/>
+          <rect x="80" y="60" width="20" height="20" rx="5"/>
+          <rect x="100" y="60" width="20" height="20" rx="5"/>
+          <rect x="120" y="60" width="20" height="20" rx="5"/>
+        </g>
+        <circle cx="180" cy="40" r="11" fill="#ff453a"/>
+      </svg>
+    </div>
+  </a>
+
+  <a class="card" href="games/breakout.html">
+    <h3 class="card__name">Breakout</h3>
+    <p class="card__sub">Bounce. Smash every brick.</p>
+    <span class="card__cta">Play</span>
+    <div class="card__art">
+      <svg viewBox="0 0 240 150" xmlns="http://www.w3.org/2000/svg">
+        <g>
+          <rect x="44" y="22" width="30" height="14" rx="4" fill="#ff453a"/>
+          <rect x="78" y="22" width="30" height="14" rx="4" fill="#ff9f0a"/>
+          <rect x="112" y="22" width="30" height="14" rx="4" fill="#ffd60a"/>
+          <rect x="146" y="22" width="30" height="14" rx="4" fill="#30d158"/>
+          <rect x="61" y="40" width="30" height="14" rx="4" fill="#ff9f0a"/>
+          <rect x="95" y="40" width="30" height="14" rx="4" fill="#ffd60a"/>
+          <rect x="129" y="40" width="30" height="14" rx="4" fill="#30d158"/>
+        </g>
+        <circle cx="120" cy="92" r="8" fill="#1d1d1f"/>
+        <rect x="92" y="120" width="56" height="10" rx="5" fill="#0071e3"/>
+      </svg>
+    </div>
+  </a>
+
+  <a class="card card--dark" href="games/memory.html">
+    <h3 class="card__name">Memory</h3>
+    <p class="card__sub">Find every matching pair.</p>
+    <span class="card__cta">Play</span>
+    <div class="card__art">
+      <svg viewBox="0 0 240 150" xmlns="http://www.w3.org/2000/svg">
+        <rect x="52" y="28" width="40" height="44" rx="8" fill="#0071e3"/>
+        <text x="72" y="58" text-anchor="middle" font-size="24" fill="#fff">?</text>
+        <rect x="100" y="28" width="40" height="44" rx="8" fill="#2c2c2e" stroke="#48484a"/>
+        <text x="120" y="58" text-anchor="middle" font-size="22">🍎</text>
+        <rect x="148" y="28" width="40" height="44" rx="8" fill="#0071e3"/>
+        <text x="168" y="58" text-anchor="middle" font-size="24" fill="#fff">?</text>
+        <rect x="76" y="80" width="40" height="44" rx="8" fill="#2c2c2e" stroke="#48484a"/>
+        <text x="96" y="110" text-anchor="middle" font-size="22">🍋</text>
+        <rect x="124" y="80" width="40" height="44" rx="8" fill="#0071e3"/>
+        <text x="144" y="110" text-anchor="middle" font-size="24" fill="#fff">?</text>
+      </svg>
+    </div>
+  </a>
+
+  <a class="card" href="games/tictactoe.html">
+    <h3 class="card__name">Tic-Tac-Toe</h3>
+    <p class="card__sub">Beat the computer. Or try.</p>
+    <span class="card__cta">Play</span>
+    <div class="card__art">
+      <svg viewBox="0 0 240 150" xmlns="http://www.w3.org/2000/svg">
+        <g stroke="#d2d2d7" stroke-width="3" stroke-linecap="round">
+          <line x1="100" y1="30" x2="100" y2="120"/>
+          <line x1="140" y1="30" x2="140" y2="120"/>
+          <line x1="78" y1="60" x2="162" y2="60"/>
+          <line x1="78" y1="90" x2="162" y2="90"/>
+        </g>
+        <g stroke="#0071e3" stroke-width="5" stroke-linecap="round">
+          <line x1="84" y1="36" x2="96" y2="54"/><line x1="96" y1="36" x2="84" y2="54"/>
+          <line x1="146" y1="96" x2="158" y2="114"/><line x1="158" y1="96" x2="146" y2="114"/>
+        </g>
+        <circle cx="120" cy="75" r="9" fill="none" stroke="#ff453a" stroke-width="5"/>
+      </svg>
+    </div>
+  </a>
+
+  <a class="card card--dark" href="games/simon.html">
+    <h3 class="card__name">Simon</h3>
+    <p class="card__sub">Watch the colors. Repeat.</p>
+    <span class="card__cta">Play</span>
+    <div class="card__art">
+      <svg viewBox="0 0 240 150" xmlns="http://www.w3.org/2000/svg">
+        <g transform="translate(120,75)">
+          <path d="M0 0 L0 -52 A52 52 0 0 0 -52 0 Z" fill="#30d158"/>
+          <path d="M0 0 L52 0 A52 52 0 0 0 0 -52 Z" fill="#ff453a"/>
+          <path d="M0 0 L-52 0 A52 52 0 0 0 0 52 Z" fill="#ffd60a"/>
+          <path d="M0 0 L0 52 A52 52 0 0 0 52 0 Z" fill="#0a84ff"/>
+          <circle r="20" fill="#1d1d1f"/>
+        </g>
+      </svg>
+    </div>
+  </a>
+
+</div>
+
+<!-- About / closing tile -->
+<section id="about" class="tile tile--alt">
+  <div class="tile__inner">
+    <h2 class="tile__title" style="font-size:clamp(28px,4vw,40px)">Simple by design.</h2>
+    <p class="tile__sub">Every game runs entirely in your browser. Keyboard, mouse, or touch. Nothing to download, nothing tracked.</p>
+    <div class="linkrow">
+      <a class="chevron" href="#games">Start playing</a>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer__inner">
+    <p class="footer__note">A fan-made demo of six classic browser games, styled with a design system extracted from apple.com using Firecrawl. Not affiliated with, endorsed by, or sponsored by Apple Inc. No Apple trademarks, logos, or imagery are used.</p>
+    <div class="footer__cols">
+      <a href="games/2048.html">2048</a>
+      <a href="games/snake.html">Snake</a>
+      <a href="games/breakout.html">Breakout</a>
+      <a href="games/memory.html">Memory</a>
+      <a href="games/tictactoe.html">Tic-Tac-Toe</a>
+      <a href="games/simon.html">Simon</a>
+    </div>
+    <p class="footer__legal">Copyright &copy; 2026 Mini Games demo. Built for fun. All product names and trademarks are the property of their respective owners.</p>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,9 @@
+# Verbatim Apple homepage content dumps — kept locally for reference, not republished.
+# (Design system lives in DESIGN.md; tokens + one reference screenshot are kept.)
+.firecrawl/apple-page.md
+.firecrawl/apple-shot.json
+
+# OS / editor cruft
+Thumbs.db
+.DS_Store
+*.log

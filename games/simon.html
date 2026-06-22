@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Simon — Mini Games</title>
+<link rel="stylesheet" href="../css/style.css" />
+<style>
+  .simon{position:relative;width:280px;height:280px;margin:0 auto;border-radius:50%;
+    background:#1d1d1f;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px}
+  .seg{cursor:pointer;opacity:.55;transition:opacity 120ms ease,filter 120ms ease;border:none}
+  .seg.lit{opacity:1;filter:brightness(1.35)}
+  .g{background:#30d158;border-radius:140px 8px 8px 8px}
+  .r{background:#ff453a;border-radius:8px 140px 8px 8px}
+  .y{background:#ffd60a;border-radius:8px 8px 8px 140px}
+  .b{background:#0a84ff;border-radius:8px 8px 140px 8px}
+  .simon__hub{position:absolute;inset:0;margin:auto;width:96px;height:96px;border-radius:50%;
+    background:#161617;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#f5f5f7}
+  .simon__hub small{font-size:11px;color:#86868b}
+  .simon__hub b{font-size:30px;font-weight:600}
+  .simon.disabled .seg{cursor:default}
+</style>
+</head>
+<body class="game-page">
+<nav class="nav"><div class="nav__inner"><a class="nav__brand" href="../index.html"><svg viewBox="0 0 16 18" aria-hidden="true"><path d="M8 1 L15 5.5 V12.5 L8 17 L1 12.5 V5.5 Z" fill="none" stroke="#f5f5f7" stroke-width="1.4"/><circle cx="8" cy="9" r="2.4" fill="#f5f5f7"/></svg>Mini&nbsp;Games</a></div></nav>
+
+<div class="game-shell">
+  <a class="game-back" href="../index.html">All games</a>
+  <h1 class="game-title">Simon</h1>
+  <p class="game-sub">Watch the sequence, then repeat it. It grows by one each round.</p>
+
+  <div class="game-card">
+    <div class="game-hud">
+      <span class="pill">Round <b id="round">0</b></span>
+      <span class="pill">Best <b id="best">0</b></span>
+      <button class="btn" id="start">Start</button>
+    </div>
+    <div class="simon disabled" id="simon">
+      <button class="seg g" data-k="0"></button>
+      <button class="seg r" data-k="1"></button>
+      <button class="seg y" data-k="2"></button>
+      <button class="seg b" data-k="3"></button>
+      <div class="simon__hub"><small>Round</small><b id="hub">0</b></div>
+    </div>
+    <div class="game-msg" id="msg">Press Start.</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const simon=document.getElementById('simon');
+  const segs=[...simon.querySelectorAll('.seg')];
+  const roundEl=document.getElementById('round'), hubEl=document.getElementById('hub');
+  const bestEl=document.getElementById('best'), msg=document.getElementById('msg');
+  const FREQ=[329.63,261.63,220,164.81];
+  let seq, step, playing=false, accepting=false;
+  let best=+(localStorage.getItem('mg_simon_best')||0); bestEl.textContent=best;
+  let actx;
+
+  function tone(i,dur){
+    try{
+      actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+      const o=actx.createOscillator(), g=actx.createGain();
+      o.frequency.value=FREQ[i]; o.type='sine'; o.connect(g); g.connect(actx.destination);
+      g.gain.setValueAtTime(0.0001,actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.25,actx.currentTime+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,actx.currentTime+dur/1000);
+      o.start(); o.stop(actx.currentTime+dur/1000+0.02);
+    }catch(e){}
+  }
+  function light(i,dur){
+    segs[i].classList.add('lit'); tone(i,dur);
+    return new Promise(r=>setTimeout(()=>{segs[i].classList.remove('lit');setTimeout(r,140);},dur));
+  }
+  function startGame(){
+    seq=[]; nextRound();
+  }
+  async function nextRound(){
+    accepting=false; simon.classList.add('disabled');
+    seq.push((Math.random()*4)|0); step=0;
+    roundEl.textContent=hubEl.textContent=seq.length;
+    msg.textContent='Watch…'; msg.className='game-msg';
+    await new Promise(r=>setTimeout(r,500));
+    for(const k of seq) await light(k,420);
+    accepting=true; simon.classList.remove('disabled');
+    msg.textContent='Your turn.';
+  }
+  async function press(i){
+    if(!accepting)return;
+    await light(i,220);
+    if(i!==seq[step]){ return fail(); }
+    step++;
+    if(step===seq.length){
+      accepting=false;
+      if(seq.length>best){best=seq.length;bestEl.textContent=best;localStorage.setItem('mg_simon_best',best);}
+      msg.textContent='Nice! Next round…'; msg.className='game-msg win';
+      setTimeout(nextRound,650);
+    }
+  }
+  function fail(){
+    accepting=false; playing=false; simon.classList.add('disabled');
+    msg.textContent='Wrong! You reached round '+seq.length+'. Press Start.';
+    msg.className='game-msg lose';
+  }
+  segs.forEach((s,i)=>s.addEventListener('click',()=>press(i)));
+  document.getElementById('start').addEventListener('click',()=>{ if(playing)return; playing=true; startGame(); });
+})();
+</script>
+</body>
+</html>

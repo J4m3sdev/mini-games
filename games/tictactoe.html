@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Tic-Tac-Toe — Mini Games</title>
+<link rel="stylesheet" href="../css/style.css" />
+<style>
+  .ttt{display:grid;grid-template-columns:repeat(3,90px);gap:10px;justify-content:center}
+  .ttt button{width:90px;height:90px;border:none;border-radius:14px;background:var(--bg-alt);
+    font-size:46px;font-weight:600;cursor:pointer;line-height:1;transition:background 150ms ease}
+  .ttt button:hover:not(:disabled){background:#e9e9ed}
+  .ttt button:disabled{cursor:default}
+  .ttt button.x{color:#0071e3}.ttt button.o{color:#ff453a}
+  .ttt button.win{background:#e6f7ec}
+  .seg{display:inline-flex;background:var(--bg-alt);border-radius:var(--radius-pill);padding:3px}
+  .seg button{border:none;background:transparent;padding:7px 16px;border-radius:var(--radius-pill);
+    font-size:14px;font-weight:500;cursor:pointer;color:var(--ink)}
+  .seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+</style>
+</head>
+<body class="game-page">
+<nav class="nav"><div class="nav__inner"><a class="nav__brand" href="../index.html"><svg viewBox="0 0 16 18" aria-hidden="true"><path d="M8 1 L15 5.5 V12.5 L8 17 L1 12.5 V5.5 Z" fill="none" stroke="#f5f5f7" stroke-width="1.4"/><circle cx="8" cy="9" r="2.4" fill="#f5f5f7"/></svg>Mini&nbsp;Games</a></div></nav>
+
+<div class="game-shell">
+  <a class="game-back" href="../index.html">All games</a>
+  <h1 class="game-title">Tic-Tac-Toe</h1>
+  <p class="game-sub">You're X. Beat the computer — it plays to win.</p>
+
+  <div class="game-card">
+    <div class="game-hud">
+      <div class="seg" id="diff">
+        <button data-d="easy">Easy</button>
+        <button data-d="hard" class="on">Unbeatable</button>
+      </div>
+      <button class="btn" id="newgame">New Game</button>
+    </div>
+    <div class="ttt" id="board"></div>
+    <div class="game-msg" id="msg">Your move.</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const board=document.getElementById('board'), msg=document.getElementById('msg');
+  const WINS=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  let cells, over, diff='hard';
+
+  function init(){
+    cells=Array(9).fill(''); over=false; msg.textContent='Your move.'; msg.className='game-msg';
+    board.innerHTML='';
+    for(let i=0;i<9;i++){
+      const b=document.createElement('button'); b.dataset.i=i;
+      b.addEventListener('click',()=>play(i));
+      board.appendChild(b);
+    }
+  }
+  function render(line){
+    [...board.children].forEach((b,i)=>{
+      b.textContent=cells[i];
+      b.className=cells[i].toLowerCase();
+      b.disabled=!!cells[i]||over;
+      if(line&&line.includes(i)) b.classList.add('win');
+    });
+  }
+  function winner(s){
+    for(const w of WINS){const[a,b,c]=w; if(s[a]&&s[a]===s[b]&&s[a]===s[c]) return {p:s[a],line:w};}
+    if(s.every(v=>v)) return {p:'draw'};
+    return null;
+  }
+  function play(i){
+    if(over||cells[i])return;
+    cells[i]='X'; let r=winner(cells);
+    if(r){return end(r);}
+    render();
+    setTimeout(()=>{ const m=aiMove(); cells[m]='O'; r=winner(cells); if(r)return end(r); render(); },220);
+  }
+  function end(r){
+    over=true; render(r.line);
+    msg.textContent = r.p==='X'?'You win! 🎉' : r.p==='O'?'Computer wins.' : "It's a draw.";
+    msg.className='game-msg '+(r.p==='X'?'win':r.p==='O'?'lose':'');
+  }
+  function aiMove(){
+    const empty=cells.map((v,i)=>v?null:i).filter(v=>v!=null);
+    if(diff==='easy' && Math.random()<0.5) return empty[(Math.random()*empty.length)|0];
+    return minimax(cells.slice(),'O').index;
+  }
+  function minimax(s,player){
+    const r=winner(s);
+    if(r){ if(r.p==='O')return{score:10}; if(r.p==='X')return{score:-10}; return{score:0}; }
+    const moves=[];
+    s.forEach((v,i)=>{
+      if(!v){
+        s[i]=player;
+        const res=minimax(s,player==='O'?'X':'O');
+        moves.push({index:i,score:res.score});
+        s[i]='';
+      }
+    });
+    if(player==='O') return moves.reduce((a,b)=>b.score>a.score?b:a);
+    return moves.reduce((a,b)=>b.score<a.score?b:a);
+  }
+  document.getElementById('diff').addEventListener('click',e=>{
+    if(e.target.dataset.d){
+      diff=e.target.dataset.d;
+      [...e.currentTarget.children].forEach(c=>c.classList.toggle('on',c===e.target));
+      init();
+    }
+  });
+  document.getElementById('newgame').addEventListener('click',init);
+  init();
+})();
+</script>
+</body>
+</html>

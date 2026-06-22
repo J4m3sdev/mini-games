@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Breakout — Mini Games</title>
+<link rel="stylesheet" href="../css/style.css" />
+</head>
+<body class="game-page">
+<nav class="nav"><div class="nav__inner"><a class="nav__brand" href="../index.html"><svg viewBox="0 0 16 18" aria-hidden="true"><path d="M8 1 L15 5.5 V12.5 L8 17 L1 12.5 V5.5 Z" fill="none" stroke="#f5f5f7" stroke-width="1.4"/><circle cx="8" cy="9" r="2.4" fill="#f5f5f7"/></svg>Mini&nbsp;Games</a></div></nav>
+
+<div class="game-shell">
+  <a class="game-back" href="../index.html">All games</a>
+  <h1 class="game-title">Breakout</h1>
+  <p class="game-sub">Move the paddle with your mouse or arrow keys. Clear every brick.</p>
+
+  <div class="game-card">
+    <div class="game-hud">
+      <span class="pill">Score <b id="score">0</b></span>
+      <span class="pill">Lives <b id="lives">3</b></span>
+      <button class="btn" id="start">Launch</button>
+    </div>
+    <canvas id="cv" width="420" height="380"></canvas>
+    <div class="game-msg" id="msg">Press Launch to play.</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+  const W=cv.width, H=cv.height;
+  const scoreEl=document.getElementById('score'), livesEl=document.getElementById('lives'), msg=document.getElementById('msg');
+  const COLORS=['#ff453a','#ff9f0a','#ffd60a','#30d158','#0a84ff'];
+  const COLS=7, ROWS=5, BW=52, BH=18, BPAD=6, BTOP=40, BLEFT=(W-(COLS*(BW+BPAD)-BPAD))/2;
+  let bricks, paddle, ball, score, lives, raf, running=false;
+
+  function reset(){
+    bricks=[];
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)
+      bricks.push({x:BLEFT+c*(BW+BPAD),y:BTOP+r*(BH+BPAD),alive:true,color:COLORS[r]});
+    paddle={w:84,h:12,x:W/2-42};
+    resetBall(); score=0; lives=3; scoreEl.textContent=0; livesEl.textContent=3;
+    draw();
+  }
+  function resetBall(){ ball={x:W/2,y:H-60,r:7,vx:3.2*(Math.random()<.5?1:-1),vy:-3.6}; }
+  function start(){ if(running)return; running=true; msg.textContent=''; msg.className='game-msg'; loop(); }
+
+  function loop(){
+    update(); draw();
+    if(running) raf=requestAnimationFrame(loop);
+  }
+  function update(){
+    ball.x+=ball.vx; ball.y+=ball.vy;
+    if(ball.x<ball.r||ball.x>W-ball.r) ball.vx*=-1;
+    if(ball.y<ball.r) ball.vy*=-1;
+    // paddle
+    const py=H-26;
+    if(ball.y+ball.r>=py && ball.y+ball.r<=py+paddle.h+6 && ball.x>paddle.x && ball.x<paddle.x+paddle.w && ball.vy>0){
+      const hit=(ball.x-(paddle.x+paddle.w/2))/(paddle.w/2);
+      const sp=Math.hypot(ball.vx,ball.vy);
+      ball.vx=sp*hit*0.8; ball.vy=-Math.abs(sp*Math.cos(hit));
+      if(Math.abs(ball.vy)<2.4) ball.vy=-2.4;
+    }
+    // bricks
+    for(const b of bricks){
+      if(!b.alive) continue;
+      if(ball.x>b.x&&ball.x<b.x+BW&&ball.y-ball.r<b.y+BH&&ball.y+ball.r>b.y){
+        b.alive=false; ball.vy*=-1; score+=10; scoreEl.textContent=score;
+        if(bricks.every(x=>!x.alive)){ win(); }
+        break;
+      }
+    }
+    // lose life
+    if(ball.y-ball.r>H){
+      lives--; livesEl.textContent=lives;
+      if(lives<=0){ over(); } else { resetBall(); running=false; msg.textContent='Ball lost. Press Launch.'; }
+    }
+  }
+  function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+  function draw(){
+    ctx.fillStyle='#fbfbfd'; ctx.fillRect(0,0,W,H);
+    for(const b of bricks){ if(!b.alive)continue; ctx.fillStyle=b.color; rr(b.x,b.y,BW,BH,5); ctx.fill(); }
+    ctx.fillStyle='#0071e3'; rr(paddle.x,H-26,paddle.w,paddle.h,6); ctx.fill();
+    ctx.fillStyle='#1d1d1f'; ctx.beginPath(); ctx.arc(ball.x,ball.y,ball.r,0,7); ctx.fill();
+  }
+  function win(){ running=false; cancelAnimationFrame(raf); msg.textContent='You cleared the board! Press Launch.'; msg.className='game-msg win'; }
+  function over(){ running=false; cancelAnimationFrame(raf); msg.textContent='Game over — score '+score+'.'; msg.className='game-msg lose'; }
+
+  cv.addEventListener('mousemove',e=>{
+    const r=cv.getBoundingClientRect();
+    let x=(e.clientX-r.left)*(W/r.width)-paddle.w/2;
+    paddle.x=Math.max(0,Math.min(W-paddle.w,x)); if(!running)draw();
+  });
+  cv.addEventListener('touchmove',e=>{
+    const r=cv.getBoundingClientRect();
+    let x=(e.touches[0].clientX-r.left)*(W/r.width)-paddle.w/2;
+    paddle.x=Math.max(0,Math.min(W-paddle.w,x)); e.preventDefault();
+  },{passive:false});
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowLeft'){paddle.x=Math.max(0,paddle.x-26);if(!running)draw();}
+    if(e.key==='ArrowRight'){paddle.x=Math.min(W-paddle.w,paddle.x+26);if(!running)draw();}
+  });
+  document.getElementById('start').addEventListener('click',()=>{ if(bricks&&bricks.every(b=>!b.alive)||lives<=0) reset(); start(); });
+  reset();
+})();
+</script>
+</body>
+</html>

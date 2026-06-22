@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Memory — Mini Games</title>
+<link rel="stylesheet" href="../css/style.css" />
+<style>
+  .mboard{display:grid;grid-template-columns:repeat(4,72px);gap:10px;justify-content:center}
+  .mcard{width:72px;height:88px;border:none;border-radius:12px;cursor:pointer;
+    background:#0071e3;font-size:34px;color:#fff;position:relative;
+    transition:transform 180ms ease,background 180ms ease;transform-style:preserve-3d}
+  .mcard:hover{background:#0077ed}
+  .mcard.flipped{background:var(--bg-alt);transform:rotateY(0)}
+  .mcard.matched{background:#e6f7ec;cursor:default;opacity:.65}
+  .mcard .face{opacity:0}
+  .mcard.flipped .face,.mcard.matched .face{opacity:1}
+  .mcard .back{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;color:rgba(255,255,255,.85)}
+  .mcard.flipped .back,.mcard.matched .back{opacity:0}
+</style>
+</head>
+<body class="game-page">
+<nav class="nav"><div class="nav__inner"><a class="nav__brand" href="../index.html"><svg viewBox="0 0 16 18" aria-hidden="true"><path d="M8 1 L15 5.5 V12.5 L8 17 L1 12.5 V5.5 Z" fill="none" stroke="#f5f5f7" stroke-width="1.4"/><circle cx="8" cy="9" r="2.4" fill="#f5f5f7"/></svg>Mini&nbsp;Games</a></div></nav>
+
+<div class="game-shell">
+  <a class="game-back" href="../index.html">All games</a>
+  <h1 class="game-title">Memory</h1>
+  <p class="game-sub">Flip two cards. Match all eight pairs in as few moves as you can.</p>
+
+  <div class="game-card">
+    <div class="game-hud">
+      <span class="pill">Moves <b id="moves">0</b></span>
+      <span class="pill">Pairs <b id="pairs">0</b>/8</span>
+      <span class="pill">Best <b id="best">—</b></span>
+      <button class="btn" id="newgame">New Game</button>
+    </div>
+    <div class="mboard" id="board"></div>
+    <div class="game-msg" id="msg"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const EMOJI=['🍎','🍋','🍇','🍓','🍊','🥝','🍑','🍉'];
+  const board=document.getElementById('board');
+  const movesEl=document.getElementById('moves'), pairsEl=document.getElementById('pairs');
+  const bestEl=document.getElementById('best'), msg=document.getElementById('msg');
+  let deck, first, second, lock, moves, pairs;
+  let best=localStorage.getItem('mg_memory_best'); bestEl.textContent=best||'—';
+
+  function shuffle(a){for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
+  function init(){
+    deck=shuffle([...EMOJI,...EMOJI]);
+    first=second=null; lock=false; moves=0; pairs=0;
+    movesEl.textContent=0; pairsEl.textContent=0; msg.textContent=''; msg.className='game-msg';
+    board.innerHTML='';
+    deck.forEach((sym,i)=>{
+      const b=document.createElement('button');
+      b.className='mcard'; b.dataset.sym=sym; b.dataset.i=i;
+      b.innerHTML='<span class="face">'+sym+'</span><span class="back">?</span>';
+      b.addEventListener('click',()=>flip(b));
+      board.appendChild(b);
+    });
+  }
+  function flip(b){
+    if(lock||b.classList.contains('flipped')||b.classList.contains('matched'))return;
+    b.classList.add('flipped');
+    if(!first){first=b;return;}
+    second=b; moves++; movesEl.textContent=moves; lock=true;
+    if(first.dataset.sym===second.dataset.sym){
+      setTimeout(()=>{
+        first.classList.add('matched'); second.classList.add('matched');
+        pairs++; pairsEl.textContent=pairs; reset();
+        if(pairs===8) finish();
+      },360);
+    } else {
+      setTimeout(()=>{first.classList.remove('flipped');second.classList.remove('flipped');reset();},760);
+    }
+  }
+  function reset(){first=second=null;lock=false;}
+  function finish(){
+    msg.textContent='Solved in '+moves+' moves!'; msg.className='game-msg win';
+    if(!best||moves<+best){best=moves;localStorage.setItem('mg_memory_best',best);bestEl.textContent=best;msg.textContent+=' New best!';}
+  }
+  document.getElementById('newgame').addEventListener('click',init);
+  init();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Snake — Mini Games</title>
+<link rel="stylesheet" href="../css/style.css" />
+<style>
+  .pad{display:grid;grid-template-columns:repeat(3,56px);gap:8px;justify-content:center;margin-top:18px}
+  .pad button{height:56px;border:none;border-radius:14px;background:var(--bg-alt);font-size:22px;cursor:pointer;color:var(--ink)}
+  .pad button:active{background:#e3e3e7}
+  .pad .sp{visibility:hidden}
+  @media(min-width:735px){.pad{display:none}}
+</style>
+</head>
+<body class="game-page">
+<nav class="nav"><div class="nav__inner"><a class="nav__brand" href="../index.html"><svg viewBox="0 0 16 18" aria-hidden="true"><path d="M8 1 L15 5.5 V12.5 L8 17 L1 12.5 V5.5 Z" fill="none" stroke="#f5f5f7" stroke-width="1.4"/><circle cx="8" cy="9" r="2.4" fill="#f5f5f7"/></svg>Mini&nbsp;Games</a></div></nav>
+
+<div class="game-shell">
+  <a class="game-back" href="../index.html">All games</a>
+  <h1 class="game-title">Snake</h1>
+  <p class="game-sub">Arrow keys or WASD to steer. Eat the dots, avoid yourself.</p>
+
+  <div class="game-card">
+    <div class="game-hud">
+      <span class="pill">Score <b id="score">0</b></span>
+      <span class="pill">Best <b id="best">0</b></span>
+      <button class="btn" id="start">Start</button>
+    </div>
+    <canvas id="cv" width="360" height="360"></canvas>
+    <div class="game-msg" id="msg">Press Start or an arrow key.</div>
+    <div class="pad">
+      <span class="sp"></span><button data-d="up">↑</button><span class="sp"></span>
+      <button data-d="left">←</button><button data-d="down">↓</button><button data-d="right">→</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+  const N=20, CS=cv.width/N;
+  const scoreEl=document.getElementById('score'), bestEl=document.getElementById('best'), msg=document.getElementById('msg');
+  let snake, dir, nextDir, food, score, timer, speed, running=false;
+  let best=+(localStorage.getItem('mg_snake_best')||0); bestEl.textContent=best;
+
+  function reset(){
+    snake=[{x:9,y:10},{x:8,y:10},{x:7,y:10}];
+    dir={x:1,y:0}; nextDir=dir; score=0; speed=130;
+    scoreEl.textContent=0; placeFood(); draw();
+  }
+  function placeFood(){
+    do{food={x:(Math.random()*N)|0,y:(Math.random()*N)|0};}
+    while(snake.some(s=>s.x===food.x&&s.y===food.y));
+  }
+  function start(){
+    if(running) return; running=true; msg.textContent=''; msg.className='game-msg';
+    clearInterval(timer); tick();
+  }
+  function tick(){ clearInterval(timer); timer=setInterval(step,speed); }
+  function step(){
+    dir=nextDir;
+    const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+    if(head.x<0||head.y<0||head.x>=N||head.y>=N||snake.some(s=>s.x===head.x&&s.y===head.y)){
+      gameOver(); return;
+    }
+    snake.unshift(head);
+    if(head.x===food.x&&head.y===food.y){
+      score+=10; scoreEl.textContent=score; placeFood();
+      if(speed>60&&score%50===0){speed-=8;tick();}
+    } else snake.pop();
+    draw();
+  }
+  function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+  function draw(){
+    ctx.fillStyle='#fbfbfd'; ctx.fillRect(0,0,cv.width,cv.height);
+    ctx.fillStyle='#ff453a'; rr(food.x*CS+3,food.y*CS+3,CS-6,CS-6,(CS-6)/2); ctx.fill();
+    snake.forEach((s,i)=>{
+      ctx.fillStyle = i===0 ? '#0071e3' : '#30d158';
+      rr(s.x*CS+1,s.y*CS+1,CS-2,CS-2,6); ctx.fill();
+    });
+  }
+  function gameOver(){
+    clearInterval(timer); running=false;
+    if(score>best){best=score;bestEl.textContent=best;localStorage.setItem('mg_snake_best',best);}
+    msg.textContent='Game over — score '+score+'. Press Start.'; msg.className='game-msg lose';
+  }
+  function setDir(d){
+    const map={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};
+    const nd=map[d]; if(!nd) return;
+    if(nd.x===-dir.x&&nd.y===-dir.y) return; // no reverse
+    nextDir=nd; start();
+  }
+  document.addEventListener('keydown',e=>{
+    const k={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'}[e.key];
+    if(k){e.preventDefault(); setDir(k);}
+  });
+  document.querySelectorAll('.pad button').forEach(b=>b.addEventListener('click',()=>setDir(b.dataset.d)));
+  document.getElementById('start').addEventListener('click',()=>{reset();start();});
+  reset();
+})();
+</script>
+</body>
+</html>
